@@ -6,9 +6,12 @@ struct LivePlayerView: View {
     @Environment(\.presentationMode) private var presentationMode
     @StateObject private var playerController = VLCPlayerController()
     @StateObject private var aiDetector = AIDetector()
+    @StateObject private var networkMonitor = NetworkMonitor()
 
     @State private var aiEnabled = true
     @State private var snapshotBanner: String?
+    @State private var connectionWarning: String?
+    @State private var currentRouteLabel = ""
 
     private let aiTimer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
@@ -64,13 +67,20 @@ struct LivePlayerView: View {
 
                     Spacer()
 
-                    Text(camera.name)
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.black.opacity(0.6))
-                        .cornerRadius(10)
+                    VStack(spacing: 2) {
+                        Text(camera.name)
+                            .font(.headline)
+                            .foregroundColor(.white)
+                        if !currentRouteLabel.isEmpty {
+                            Text(currentRouteLabel)
+                                .font(.caption2)
+                                .foregroundColor(.green)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.black.opacity(0.6))
+                    .cornerRadius(10)
 
                     Spacer()
 
@@ -83,6 +93,18 @@ struct LivePlayerView: View {
                     }
                 }
                 .padding()
+
+                if let warning = connectionWarning {
+                    Text(warning)
+                        .font(.caption.bold())
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Color.orange.opacity(0.9))
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                        .padding(.horizontal)
+                }
 
                 if aiEnabled, let alert = aiDetector.alertMessage {
                     HStack {
@@ -128,9 +150,10 @@ struct LivePlayerView: View {
             }
         }
         .onAppear {
-            if let url = camera.buildRTSPURL() {
-                playerController.play(url: url)
-            }
+            startStream(for: networkMonitor.route)
+        }
+        .onChange(of: networkMonitor.route) { newRoute in
+            startStream(for: newRoute)
         }
         .onDisappear {
             playerController.stop()
@@ -138,6 +161,21 @@ struct LivePlayerView: View {
         .onReceive(aiTimer) { _ in
             guard aiEnabled, let frame = playerController.captureSnapshot() else { return }
             aiDetector.analyze(image: frame)
+        }
+    }
+
+    private func startStream(for route: ConnectionRoute) {
+        if route == .cellular && !camera.hasRemoteAddress {
+            connectionWarning = "Đang dùng 4G: Camera này chưa có địa chỉ từ xa (DDNS/VPN), chỉ xem được khi cùng Wi-Fi hoặc bật VPN về mạng nhà."
+            currentRouteLabel = "4G (thiếu địa chỉ từ xa)"
+        } else {
+            connectionWarning = nil
+            currentRouteLabel = (route == .cellular) ? "4G / Từ xa" : "Wi-Fi nội bộ"
+        }
+
+        let preferRemote = (route == .cellular) && camera.hasRemoteAddress
+        if let url = camera.buildRTSPURL(preferRemote: preferRemote) {
+            playerController.play(url: url)
         }
     }
 
