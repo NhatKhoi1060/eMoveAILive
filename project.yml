@@ -1,16 +1,16 @@
-name: eMoveAILive
+name: NKRL
 options:
-  bundleIdPrefix: com.emoveai
+  bundleIdPrefix: com.nkrl
   deploymentTarget:
     iOS: "15.0"
 settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "2"
 targets:
-  eMoveAILive:
+  NKRL:
     type: application
     platform: iOS
     sources:
@@ -18,19 +18,21 @@ targets:
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: eMove AI Live
-        CFBundleName: eMove AI Live
-        CFBundleShortVersionString: "1.0.0"
-        CFBundleVersion: "1"
-        UILaunchScreen: {}
-        NSLocalNetworkUsageDescription: "Ứng dụng cần quyền truy cập mạng nội bộ để kết nối tới camera IP/RTSP của bạn."
-        NSCameraUsageDescription: "Ứng dụng cần quyền sử dụng camera để quét mã QR trên thiết bị Imou."
-        NSPhotoLibraryAddUsageDescription: "Ứng dụng cần quyền lưu ảnh chụp màn hình camera vào Thư viện ảnh."
+        CFBundleDisplayName: NKRL
+        CFBundleName: NKRL
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
+        UILaunchScreen:
+          UIColorName: ""
+        NSLocalNetworkUsageDescription: "NKRL cần quyền truy cập mạng nội bộ để tự tìm và kết nối camera Imou/RTSP qua Wi-Fi."
+        NSCameraUsageDescription: "NKRL cần quyền truy cập camera để quét mã QR trên thiết bị Imou."
+        NSPhotoLibraryAddUsageDescription: "NKRL cần quyền lưu ảnh chụp và video ghi hình camera vào Thư viện ảnh."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.emoveai.live
+        PRODUCT_BUNDLE_IDENTIFIER: com.nkrl.cam
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""
