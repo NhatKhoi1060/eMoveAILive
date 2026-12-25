@@ -1,0 +1,51 @@
+name: Build Unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    name: Build eMove AI Live (.ipa)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Install CocoaPods dependencies (MobileVLCKit)
+        run: pod install
+
+      - name: Build unsigned archive
+        run: |
+          xcodebuild \
+            -workspace eMoveAILive.xcworkspace \
+            -scheme eMoveAILive \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/eMoveAILive.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/eMoveAILive.xcarchive/Products/Applications/eMoveAILive.app build/Payload/
+          cd build
+          zip -r eMove-AI-Live.ipa Payload
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eMove-AI-Live-IPA
+          path: build/eMove-AI-Live.ipa
+          retention-days: 30
