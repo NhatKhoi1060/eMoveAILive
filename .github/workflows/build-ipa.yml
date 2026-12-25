@@ -1,4 +1,4 @@
-name: Build Unsigned iOS IPA
+name: Build Unsigned NKRL iOS IPA
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build eMove AI Live (.ipa)
+    name: Build NKRL (.ipa)
     runs-on: macos-latest
 
     steps:
@@ -30,11 +30,11 @@ jobs:
       - name: Build unsigned archive
         run: |
           xcodebuild \
-            -workspace eMoveAILive.xcworkspace \
-            -scheme eMoveAILive \
+            -workspace NKRL.xcworkspace \
+            -scheme NKRL \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath build/eMoveAILive.xcarchive \
+            -archivePath build/NKRL.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -43,13 +43,13 @@ jobs:
       - name: Package unsigned .ipa
         run: |
           mkdir -p build/Payload
-          cp -R build/eMoveAILive.xcarchive/Products/Applications/eMoveAILive.app build/Payload/
+          cp -R build/NKRL.xcarchive/Products/Applications/NKRL.app build/Payload/
           cd build
-          zip -r eMove-AI-Live.ipa Payload
+          zip -r NKRL.ipa Payload
 
       - name: Upload .ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eMove-AI-Live-IPA
-          path: build/eMove-AI-Live.ipa
+          name: NKRL-IPA
+          path: build/NKRL.ipa
           retention-days: 30
