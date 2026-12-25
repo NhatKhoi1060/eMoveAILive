@@ -65,7 +65,7 @@ final class AIDetector: ObservableObject {
             humanReq.upperBodyOnly = false
             if humanEnabled { requests.append(humanReq) }
 
-            let animalReq = VNDetectAnimalRectanglesRequest()
+            let animalReq = VNRecognizeAnimalsRequest()
             if petEnabled { requests.append(animalReq) }
 
             if !requests.isEmpty {
@@ -86,9 +86,10 @@ final class AIDetector: ObservableObject {
                 if petEnabled, let results = animalReq.results {
                     for obs in results where obs.confidence >= humanCutoff {
                         if topCategory == nil { topCategory = .pet }
+                        let animalLabel = obs.labels.first?.identifier == "Cat" ? "Mèo" : (obs.labels.first?.identifier == "Dog" ? "Chó" : "Thú cưng")
                         boxes.append(DetectionBox(
                             rect: Self.flipRect(obs.boundingBox),
-                            label: "Thú cưng \(Int(obs.confidence * 100))%",
+                            label: "\(animalLabel) \(Int(obs.confidence * 100))%",
                             category: .pet
                         ))
                     }
