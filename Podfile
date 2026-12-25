@@ -1,7 +1,7 @@
 platform :ios, '15.0'
 use_frameworks!
 
-target 'eMoveAILive' do
+target 'NKRL' do
   pod 'MobileVLCKit', '~> 3.5'
 end
 
