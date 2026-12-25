@@ -24,6 +24,7 @@ targets:
         CFBundleVersion: "1"
         UILaunchScreen: {}
         NSLocalNetworkUsageDescription: "Ứng dụng cần quyền truy cập mạng nội bộ để kết nối tới camera IP/RTSP của bạn."
+        NSCameraUsageDescription: "Ứng dụng cần quyền sử dụng camera để quét mã QR trên thiết bị Imou."
         NSPhotoLibraryAddUsageDescription: "Ứng dụng cần quyền lưu ảnh chụp màn hình camera vào Thư viện ảnh."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
