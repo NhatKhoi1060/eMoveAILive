@@ -12,10 +12,41 @@ struct ConnectionView: View {
     @State private var activeCamera: CameraConfig?
     @State private var errorMessage: String?
 
+    @State private var showQRScanner = false
+    @State private var imouBanner: String?
+
     var body: some View {
         NavigationView {
             Form {
-                Section(header: Text("Kết nối Camera mới")) {
+                Section(header: Text("Nhận diện nhanh camera Imou")) {
+                    Button {
+                        showQRScanner = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "qrcode.viewfinder")
+                                .font(.title2)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Quét mã QR Camera Imou")
+                                    .fontWeight(.semibold)
+                                Text("Tự động điền Serial, Safety Code & đường dẫn RTSP Imou")
+                                    .font(.caption)
+                                    .opacity(0.9)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                    }
+                    .foregroundColor(.white)
+                    .listRowBackground(Color.orange)
+
+                    if let imouBanner = imouBanner {
+                        Text(imouBanner)
+                            .font(.footnote)
+                            .foregroundColor(.green)
+                    }
+                }
+
+                Section(header: Text("Kết nối Camera")) {
                     TextField("Tên gợi nhớ (ví dụ: Cổng trước)", text: $name)
                     TextField("Địa chỉ IP hoặc link rtsp://...", text: $hostOrURL)
                         .keyboardType(.URL)
@@ -36,7 +67,7 @@ struct ConnectionView: View {
                     TextField("Tài khoản camera (vd: admin)", text: $username)
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
-                    SecureField("Mật khẩu camera", text: $password)
+                    SecureField("Mật khẩu / Safety Code", text: $password)
 
                     if let errorMessage = errorMessage {
                         Text(errorMessage)
@@ -90,11 +121,50 @@ struct ConnectionView: View {
                 }
             }
             .navigationTitle("eMove AI Live")
+            .sheet(isPresented: $showQRScanner) {
+                QRScannerView { rawCode in
+                    handleScannedQR(rawCode)
+                }
+            }
             .fullScreenCover(item: $activeCamera) { camera in
                 LivePlayerView(camera: camera)
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    private func handleScannedQR(_ raw: String) {
+        let result = ImouQRParser.parse(raw)
+        if let rtsp = result.rtspURL {
+            hostOrURL = rtsp
+            imouBanner = "Đã quét đường dẫn RTSP trực tiếp!"
+            return
+        }
+
+        if result.isImouRecognized {
+            let modelPrefix = result.model.map { "Imou \($0)" } ?? "Imou"
+            if let sn = result.serialNumber {
+                name = "\(modelPrefix) (\(sn.suffix(6)))"
+            } else {
+                name = modelPrefix
+            }
+            port = "554"
+            streamPath = "/cam/realmonitor?channel=1&subtype=0"
+            username = "admin"
+            if let sc = result.safetyCode {
+                password = sc
+            }
+            errorMessage = nil
+
+            var details: [String] = []
+            if let sn = result.serialNumber { details.append("SN: \(sn)") }
+            if let sc = result.safetyCode { details.append("Đã tự điền Safety Code") }
+            details.append("Nhập địa chỉ IP Wi-Fi của camera rồi bấm Xem trực tiếp")
+            imouBanner = "Đã nhận diện camera Imou! " + details.joined(separator: " • ")
+        } else {
+            hostOrURL = raw
+            imouBanner = "Đã điền nội dung mã QR vào ô địa chỉ."
+        }
     }
 
     private func connectNow() {
